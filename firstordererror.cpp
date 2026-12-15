@@ -1,7 +1,13 @@
 #include<iostream>
 #include<cmath>
 #include<vector>
-double* partial(double* func_arr, double* varb_arr)
+#include<cstddef>
+std::vector<double> partial(, std::vector<double*>&varb_arr)
 {
-    std::vector<double*>dx;
+    const double h =1.0E-6;
+    size_t size = varb_arr.size();
+    std::vector<double>dx(size);
+    for(size_t i=0;i<size;++i)
+    {
+    }
 }
