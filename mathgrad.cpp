@@ -13,5 +13,5 @@ struct Node
 struct Tape
 {
     std::vector<Node> nodes;
-    size_t push
-}
+    size_t push;
+};
