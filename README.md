@@ -1,0 +1,2 @@
+DoubtFire is a numerical error analysis package which tests whether linear error propagation is sufficient for accurate measurements. It automatically checks bias percentage and accordingly chooses whether the given model requires first-order analysis, second-order analysis or Monte Carlo simulation of uncertainty.
+The uncertainty engine is written in zero-dependency C++ and binded to Python for user ergonomics.
