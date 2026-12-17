@@ -92,7 +92,7 @@ struct ForwardAD
     }
     ForwardAD cosec() const
     {
-        return ForwardAD(1/std::sin(val),-1/std::sin(val) * std::tan(val) * grad);
+        return ForwardAD(1/std::sin(val),-1/(std::sin(val) * std::tan(val)) * grad);
     }
     ForwardAD exp() const
     {
