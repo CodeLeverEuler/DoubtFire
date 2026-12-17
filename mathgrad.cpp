@@ -112,4 +112,54 @@ struct ForwardAD
         else 
             return ForwardAD(std::log(val),NAN);
     }
+    ForwardAD arcsin() const
+    {
+        return ForwardAD(std::asin(val),grad*std::pow(1-val*val,-0.5));
+    }
+    ForwardAD arccos() const
+    {
+        return ForwardAD(std::acos(val),-grad*std::pow(1-val*val,-0.5));
+    }
+    ForwardAD arctan() const
+    {
+        return ForwardAD(std::atan(val),grad*1/(1+val*val));
+    }
+    ForwardAD sinh() const
+    {
+        return ForwardAD(std::sinh(val), grad*std::cosh(val));
+    }
+    ForwardAD cosh() const
+    {
+        return ForwardAD(std::cosh(val), grad*std::sinh(val));
+    }
+    ForwardAD tanh() const
+    {
+        return ForwardAD(std::tanh(val), grad*1/(std::cosh(val) * std::cosh(val)));
+    }
+    ForwardAD coth() const
+    {
+        return ForwardAD(1/std::tanh(val), -grad*1/(std::sinh(val) * std::sinh(val)));
+    }
+    ForwardAD sech() const
+    {
+        return ForwardAD(1/std::cosh(val), -1/std::cosh(val)*std::tanh(val)*grad);
+    }
+    ForwardAD cosech() const
+    {
+        return ForwardAD(1/std::sinh(val), -1/(std::sinh(val)*std::tanh(val))*grad);
+    }
+    ForwardAD arcsinh() const
+    {
+        return ForwardAD(std::asinh(val),grad*std::pow(1+val*val,-0.5));
+    }
+    ForwardAD arccosh() const
+    {
+        return ForwardAD(std::acosh(val),grad*std::pow(val*val-1,-0.5));
+    }
+    ForwardAD arctanh() const
+    {
+        return ForwardAD(std::atanh(val),grad*1/(1-val*val));
+    }
+    
+
 };
