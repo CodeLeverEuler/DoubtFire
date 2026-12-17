@@ -3,15 +3,31 @@
 #include<functional>
 #include<cmath>
 
-struct Node
+struct ForwardAD 
 {
-    double val = 0;
+    double val;
     double grad = 0;
-    std::function<void()> backward;
-};
+    ForwardAD(double v = 0, double g = 0)
+    {
+        val = v;
+        grad = g;
+    }
 
-struct Tape
-{
-    std::vector<Node> nodes;
-    size_t push;
+    ForwardAD operator+(const ForwardAD& other) const
+    {
+        return ForwardAD(val + other.val, grad + other.grad);
+    }
+    ForwardAD operator-(const ForwardAD& other) const
+    {
+        return ForwardAD(val - other.val, grad - other.grad);
+    }
+    ForwardAD operator*(const ForwardAD& other) const
+    {
+        return ForwardAD(val * other.val, other.val * grad + val * other.grad);
+    }
+    ForwardAD operator/(const ForwardAD& other) const
+    {
+        
+    } 
+
 };
