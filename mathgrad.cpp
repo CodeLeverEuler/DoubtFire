@@ -2,7 +2,7 @@
 #include<vector>
 #include<functional>
 #include<cmath>
-#define PI 3.141592653590
+
 
 struct ForwardAD 
 {
