@@ -3,16 +3,12 @@
 #include<functional>
 #include<cmath>
 
-
+/* FORWARD AUTOMATIC DIFFERENTIATION */
 struct ForwardAD 
 {
     double val;
     double grad = 0;
-    ForwardAD(double v = 0, double g = 0)
-    {
-        val = v;
-        grad = g;
-    }
+    ForwardAD(double v = 0, double g = 0): val(v) , grad(g) {}
 /* Operator Overloading */
     ForwardAD operator+(const ForwardAD& other) const
     {
@@ -160,6 +156,117 @@ struct ForwardAD
     {
         return ForwardAD(std::atanh(val),grad*1/(1-val*val));
     }
-    
-
 };
+/* REVERSE AUTOMATIC DIFFERENTIATON */
+struct Node 
+{
+    double val;
+    double grad= 0;
+    std::function<void()> backward = []() {};
+};
+class Tape
+{
+    public:
+    std::vector<Node>nodes;
+    size_t push(double val, std::function<void()> backward = [](){})
+        {
+            nodes.push_back({val, 0, backward});
+            return nodes.size()-1;
+        }
+
+    void clear() 
+    {
+        nodes.clear();
+    }
+};
+inline Tape global_tape;
+
+struct ReverseAD
+{
+    size_t index;
+    ReverseAD(double val)
+    {
+        index = global_tape.push(val);
+    }
+    ReverseAD(size_t idx, bool) : index(idx) {}
+    double val() const
+    {
+        return global_tape.nodes[index].val;
+    }
+    double grad() const
+    {
+        return global_tape.nodes[index].grad;
+    }
+    void backward()
+    {
+        global_tape.nodes[index].grad = 1;
+        for(int i = static_cast<int>(index);i>-1;--i)
+        {
+            global_tape.nodes[i].backward();
+        }
+    }
+/* Operator Overloading */
+    ReverseAD operator+(const ReverseAD& other) const
+    {
+        size_t idx_1 = index, idx_2 = other.index;
+        double res = val() + other.val();
+        size_t res_idx = global_tape.push(res, [idx_1, idx_2,res_idx = global_tape.nodes.size()]() 
+        {
+            global_tape.nodes[idx_1].grad += global_tape.nodes[res_idx].grad;
+            global_tape.nodes[idx_2].grad += global_tape.nodes[res_idx].grad;
+        });
+        return ReverseAD(res_idx,true);
+    }
+    ReverseAD operator+(double num) const
+    {
+        size_t idx_1 = index;
+        double res = val() + num;
+        size_t res_idx = global_tape.push(res, [idx_1,res_idx = global_tape.nodes.size()]() 
+        {
+            global_tape.nodes[idx_1].grad += global_tape.nodes[res_idx].grad;
+        });
+        return ReverseAD(res_idx,true);
+    }
+    friend ReverseAD operator+(double num, const ReverseAD& other)
+    {
+        size_t idx_2 = other.index;
+        double res = num + other.val();
+        size_t res_idx = global_tape.push(res, [idx_2,res_idx = global_tape.nodes.size()]() 
+        {
+            global_tape.nodes[idx_2].grad += global_tape.nodes[res_idx].grad;
+        });
+        return ReverseAD(res_idx,true);
+    }
+    ReverseAD operator-(const ReverseAD& other) const
+    {
+        size_t idx_1 = index, idx_2 = other.index;
+        double res = val() - other.val();
+        size_t res_idx = global_tape.push(res, [idx_1, idx_2,res_idx = global_tape.nodes.size()]() 
+        {
+            global_tape.nodes[idx_1].grad += global_tape.nodes[res_idx].grad;
+            global_tape.nodes[idx_2].grad -= global_tape.nodes[res_idx].grad;
+        });
+        return ReverseAD(res_idx,true);
+    }
+    ReverseAD operator+(double num) const
+    {
+        size_t idx_1 = index;
+        double res = val() - num;
+        size_t res_idx = global_tape.push(res, [idx_1,res_idx = global_tape.nodes.size()]() 
+        {
+            global_tape.nodes[idx_1].grad += global_tape.nodes[res_idx].grad;
+        });
+        return ReverseAD(res_idx,true);
+    }
+    friend ReverseAD operator-(double num, const ReverseAD& other)
+    {
+        size_t idx_2 = other.index;
+        double res = num - other.val();
+        size_t res_idx = global_tape.push(res, [idx_2,res_idx = global_tape.nodes.size()]() 
+        {
+            global_tape.nodes[idx_2].grad -= global_tape.nodes[res_idx].grad;
+        });
+        return ReverseAD(res_idx,true);
+    }
+};
+    
