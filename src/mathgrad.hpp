@@ -221,8 +221,8 @@ class Tape
 
             case Op::Div:
             {
-                nodes[res.idx_1].grad += res.grad / nodes[res.idx_1].val;
-                nodes[res.idx_2].grad -= res.grad * nodes[res.idx_1].val / (nodes[res.idx_1].val * nodes[res.idx_1].val);
+                nodes[res.idx_1].grad += res.grad / nodes[res.idx_2].val;
+                nodes[res.idx_2].grad -= res.grad * nodes[res.idx_1].val / (nodes[res.idx_2].val * nodes[res.idx_2].val);
                 break;
             }
             case Op::DivConst:
@@ -242,12 +242,12 @@ class Tape
                 break;
             case Op::Tan:
             {
-                nodes[res.idx_1].grad += res.grad / (nodes[res.idx_1].val * nodes[res.idx_1].val);
+                nodes[res.idx_1].grad += res.grad / (std::cos(nodes[res.idx_1].val) * std::cos(nodes[res.idx_1].val));
                 break;
             }
             case Op::Cot:
             {
-                nodes[res.idx_1].grad -= res.grad / (nodes[res.idx_1].val * nodes[res.idx_1].val);
+                nodes[res.idx_1].grad -= res.grad / (std::sin(nodes[res.idx_1].val) * std::sin(nodes[res.idx_1].val));
                 break;
             }
             case Op::Sec:
@@ -294,13 +294,12 @@ class Tape
                 break;
             case Op::Tanh:
             {
-                nodes[res.idx_1].grad += res.grad / (nodes[res.idx_1].val * nodes[res.idx_1].val);
+                nodes[res.idx_1].grad += res.grad / (std::cosh(nodes[res.idx_1].val) * std::cosh(nodes[res.idx_1].val));
                 break;
             }
             case Op::Coth:
             {
-                double s = std::sinh(nodes[res.idx_1].val);
-                nodes[res.idx_1].grad -= res.grad / (nodes[res.idx_1].val * nodes[res.idx_1].val);
+                nodes[res.idx_1].grad -= res.grad / (std::sinh(nodes[res.idx_1].val) * std::sinh(nodes[res.idx_1].val));
                 break;
             }
             case Op::Sech:
