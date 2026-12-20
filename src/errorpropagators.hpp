@@ -18,11 +18,11 @@ inline Readings readings(std::vector<double>& entries)
     {
         sum+= (entries[i]-mu) * (entries[i]-mu);
     }
-    s = sqrt(sum/(entries.size()-1));
+    s = std::sqrt(sum/(entries.size()-1));
     return {mu,s};
 }
 /* First Order Propagator */
-inline Readings first_order_proptg (const std::vector<Readings>& inputs, auto expression,const std::vector<double>& corr_matrix) /* User passess expression as a lambda function */
+inline Readings first_order_proptg (const std::vector<Readings>& inputs, auto expression,const std::vector<double>& corr_matrix) /* User passes expression as a lambda function */
 {
     global_tape.clear();
     std::vector<ReverseAD> input_nodes_expec;
