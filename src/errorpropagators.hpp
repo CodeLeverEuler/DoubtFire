@@ -22,10 +22,10 @@ inline Readings readings(std::vector<double>& entries)
     return {mu,s};
 }
 /* First Order Propagator */
-inline Readings first_order_proptg (const std::vector<Readings>& inputs, auto expression) /* User passess expression as a lambda function */
+inline Readings first_order_proptg (const std::vector<Readings>& inputs, auto expression,const std::vector<double>& corr_matrix) /* User passess expression as a lambda function */
 {
     global_tape.clear();
-    std::vector<ReverseAD> input_nodes_expec, input_nodes_sd;
+    std::vector<ReverseAD> input_nodes_expec;
     for(size_t i = 0; i < inputs.size(); ++i)
     {
         input_nodes_expec.push_back(inputs[i].expectation);
@@ -37,4 +37,14 @@ inline Readings first_order_proptg (const std::vector<Readings>& inputs, auto ex
     {
         J.push_back(input_nodes_expec[i].grad());
     }
+    double sd_final = 0;
+    for(size_t i = 0; i< inputs.size();++i)
+    {
+        for(size_t j = 0; j < inputs.size(); ++j)
+        {
+            sd_final += J[i] * corr_matrix[i*inputs.size()+j] * inputs[i].standard_deviation * inputs[j].standard_deviation * J[j];
+        }
+    }
+    sd_final = std::sqrt(sd_final);
+    return {f.val(),sd_final};
 }
