@@ -23,6 +23,7 @@ inline Readings readings(const std::vector<double>& entries)
     return {mu,s};
 }
 /*Correlation Matrix Helper Function*/
+/*Pearson Coefficient Matrix*/ 
 inline std::vector<double> correlation_matrix(const std::vector<double>& data_table) /*User supplies raw data records in column per variable form */
 {
     std::vector<double> avg = {0},shifted_arr = {0},sum = {0},corr_mat ={0};
