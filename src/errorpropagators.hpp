@@ -8,7 +8,7 @@ struct Readings
 /*mu \pm sigma helper function*/
 inline Readings readings(const std::vector<double>& entries)
 {
-    double mu,s,sum =0;
+    double mu,s,sum = 0;
     for (size_t i = 0; i < entries.size(); ++i)
     {
         sum+=entries[i];
@@ -17,49 +17,57 @@ inline Readings readings(const std::vector<double>& entries)
     sum = 0; 
     for(size_t i = 0; i < entries.size(); ++i)
     {
-        sum+= (entries[i]-mu) * (entries[i]-mu);
+        sum += (entries[i]-mu) * (entries[i]-mu);
     }
     s = std::sqrt(sum/(entries.size()-1));
     return {mu,s};
 }
 /*Correlation Matrix Helper Function*/
-/*Pearson Coefficient Matrix*/ 
-inline std::vector<double> correlation_matrix(const std::vector<double>& data_table) /*User supplies raw data records in column per variable form */
+inline std::vector<double> correlation_matrix(const std::vector<double>& data_table, size_t data_rows, size_t data_cols) /*User supplies raw data records in column per variable form */
 {
-    std::vector<double> avg = {0},shifted_arr = {0},sum = {0},corr_mat ={0};
-    for(size_t i = 0; i<data_table.size();++i)
+    std::vector<double> avg(data_cols,0), shifted_arr(data_rows*data_cols, 0), sum(data_cols,0), corr_mat(data_cols*data_cols, 0);
+    for(size_t i = 0; i<data_cols;++i)
     {
-        for(size_t j = 0; i<data_table.size();++i)
+        for(size_t j = 0; j<data_rows;++j)
         {
-            avg[i] += data_table[j*data_table.size()+i]/data_table.size();
+            avg[i] += data_table[j*data_cols+i]/data_rows;
         }
     }
-    for(size_t i = 0; i<data_table.size();++i)
+    for(size_t i = 0; i<data_cols;++i)
     {
-        for(size_t j = 0; i<data_table.size();++i)
+        for(size_t j = 0; j<data_rows;++j)
         {
-            shifted_arr[i*data_table.size()+j] = data_table[i*data_table.size()+j] - avg[i];
+            shifted_arr[j*data_cols+i] = data_table[j*data_cols+i] - avg[i];
         }
     }
-    for(size_t i = 0; i<data_table.size();++i)
+    for(size_t i = 0; i<data_cols;++i)
     {
-        for(size_t j = 0; i<data_table.size();++i)
+        for(size_t j = 0; j<data_rows;++j)
         {
-            sum[i] += data_table[j*data_table.size()+i]*data_table[j*data_table.size()+i];
+            sum[i] += shifted_arr[j*data_cols+i]*shifted_arr[j*data_cols+i];
         }
     }
-    for(size_t i = 0; i<data_table.size();++i)
+    /*Pearson Coefficient Matrix*/ 
+    for(size_t i = 0; i<data_cols;++i)
     {
-        for(size_t j = 0; i<data_table.size();++i)
+        for(size_t j = 0; j<data_cols;++j)
         {
-           for(size_t k = 0; k< data_table.size();++k)
-           {
-            corr_mat[i*data_table.size() + j] += (shifted_arr[i*data_table.size()+k] * shifted_arr[k*data_table.size()+j])/(std::sqrt(sum[i])*std::sqrt(sum[i+1]));
-           }
+            if(i==j)
+            {
+                corr_mat[i*data_cols+j] = 1; 
+            }
+            else
+            {
+                for(size_t k = 0;k<data_rows;++k)
+                {
+                    corr_mat[i*data_cols+j] += shifted_arr[k*data_cols+i]*shifted_arr[k*data_cols+j]/(std::sqrt(sum[i])*std::sqrt(sum[j]));
+                }
+            }
         }
     }
     return corr_mat;
 }
+
 /* First Order Propagator */
 inline Readings first_order_proptg (const std::vector<Readings>& inputs, auto expression,const std::vector<double>& corr_matrix) /* User passes expression as a lambda function */
 {
@@ -85,7 +93,7 @@ inline Readings first_order_proptg (const std::vector<Readings>& inputs, auto ex
         }
     }
     sd_final = std::sqrt(sd_final);
-    return {f.val(),sd_final};
+    return {f.val(),sd_final};  
 }
 inline Readings second_order_proptg (const std::vector<Readings>& inputs, auto expression,const std::vector<double>& corr_matrix)
 {

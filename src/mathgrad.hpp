@@ -199,7 +199,6 @@ class Tape
             case Op::AddConst:
                 nodes[res.idx_1].grad += res.grad;
                 break;
-
             case Op::Sub:
                 nodes[res.idx_1].grad += res.grad;
                 nodes[res.idx_2].grad -= res.grad;
@@ -210,7 +209,6 @@ class Tape
             case Op::ConstSub:
                 nodes[res.idx_1].grad -= res.grad;
                 break;
-
             case Op::Mul:
                 nodes[res.idx_1].grad += res.grad * nodes[res.idx_2].val;
                 nodes[res.idx_2].grad += res.grad * nodes[res.idx_1].val;
@@ -218,7 +216,6 @@ class Tape
             case Op::MulConst:
                 nodes[res.idx_1].grad += res.grad * res.num;
                 break;
-
             case Op::Div:
             {
                 nodes[res.idx_1].grad += res.grad / nodes[res.idx_2].val;
@@ -233,7 +230,6 @@ class Tape
                 nodes[res.idx_1].grad -= res.grad * res.num / (nodes[res.idx_1].val * nodes[res.idx_1].val);
                 break;
             }
-
             case Op::Sin:
                 nodes[res.idx_1].grad += std::cos(nodes[res.idx_1].val) * res.grad;
                 break;
@@ -256,7 +252,6 @@ class Tape
             case Op::Cosec:
                 nodes[res.idx_1].grad -= res.grad * res.val / std::tan(nodes[res.idx_1].val);
                 break;
-
             case Op::Pow:
                 nodes[res.idx_1].grad += res.grad * res.num * std::pow(nodes[res.idx_1].val, res.num - 1);
                 break;
@@ -269,7 +264,6 @@ class Tape
             case Op::Log:
                 nodes[res.idx_1].grad += res.grad / nodes[res.idx_1].val;
                 break;
-
             case Op::Arcsin:
             {
                 nodes[res.idx_1].grad += res.grad / std::sqrt(1 - nodes[res.idx_1].val * nodes[res.idx_1].val);
@@ -285,7 +279,6 @@ class Tape
                 nodes[res.idx_1].grad += res.grad / (1 + nodes[res.idx_1].val * nodes[res.idx_1].val);
                 break;
             }
-
             case Op::Sinh:
                 nodes[res.idx_1].grad += std::cosh(nodes[res.idx_1].val) * res.grad;
                 break;
